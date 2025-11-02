@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanze Personali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand__icon">€</div>
+        <div>
+          <h1>Finanze</h1>
+          <p>Gestione personale</p>
+        </div>
+      </div>
+      <nav>
+        <button class="tab-button active" data-target="dashboard">Dashboard</button>
+        <button class="tab-button" data-target="expenses">Spese</button>
+        <button class="tab-button" data-target="accounts">Conti &amp; IBAN</button>
+        <button class="tab-button" data-target="cards">Carte</button>
+      </nav>
+      <div class="sidebar__footer">
+        <p>Ultimo accesso</p>
+        <span id="last-login"></span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="dashboard" class="tab active">
+        <header class="section-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Il riassunto della tua situazione finanziaria</p>
+          </div>
+          <div class="chip">Aggiornato in locale</div>
+        </header>
+        <div class="grid">
+          <div class="card highlight">
+            <h3>Spese del mese</h3>
+            <p class="big" id="monthly-expenses">€ 0,00</p>
+            <span id="expense-count">0 transazioni</span>
+          </div>
+          <div class="card">
+            <h3>Saldo conti</h3>
+            <p class="big" id="accounts-total">€ 0,00</p>
+            <span id="accounts-count">0 conti</span>
+          </div>
+          <div class="card">
+            <h3>Carte registrate</h3>
+            <p class="big" id="cards-count">0</p>
+            <span>Carte di pagamento salvate</span>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h3>Distribuzione spese per categoria</h3>
+            <select id="chart-month"></select>
+          </div>
+          <canvas id="expense-chart" width="400" height="220"></canvas>
+          <p class="empty" id="chart-empty">Aggiungi spese per vedere il grafico.</p>
+        </div>
+      </section>
+
+      <section id="expenses" class="tab">
+        <header class="section-header">
+          <div>
+            <h2>Spese</h2>
+            <p>Registra acquisti, bollette e pagamenti ricorrenti</p>
+          </div>
+        </header>
+        <div class="two-columns">
+          <form id="expense-form" class="form-card">
+            <h3>Nuova spesa</h3>
+            <label>Descrizione
+              <input type="text" name="description" placeholder="Es. Spesa supermercato" required />
+            </label>
+            <label>Importo (€)
+              <input type="number" name="amount" min="0" step="0.01" required />
+            </label>
+            <label>Data
+              <input type="date" name="date" required />
+            </label>
+            <label>Categoria
+              <select name="category" required>
+                <option value="Casa">Casa</option>
+                <option value="Trasporti">Trasporti</option>
+                <option value="Cibo">Cibo</option>
+                <option value="Tempo Libero">Tempo Libero</option>
+                <option value="Salute">Salute</option>
+                <option value="Altro">Altro</option>
+              </select>
+            </label>
+            <label>
+              Ricorrente
+              <input type="checkbox" name="recurring" />
+            </label>
+            <button type="submit" class="primary">Salva spesa</button>
+          </form>
+
+          <div class="list-card">
+            <div class="list-header">
+              <h3>Storico spese</h3>
+              <div class="filters">
+                <select id="expense-filter-category">
+                  <option value="">Tutte le categorie</option>
+                </select>
+                <select id="expense-filter-month">
+                  <option value="">Tutti i mesi</option>
+                </select>
+              </div>
+            </div>
+            <ul id="expense-list" class="item-list"></ul>
+            <p class="empty" id="expense-empty">Nessuna spesa registrata.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="accounts" class="tab">
+        <header class="section-header">
+          <div>
+            <h2>Conti &amp; IBAN</h2>
+            <p>Conserva i tuoi dati bancari in maniera organizzata</p>
+          </div>
+        </header>
+        <div class="two-columns">
+          <form id="account-form" class="form-card">
+            <h3>Nuovo conto</h3>
+            <label>Nome conto
+              <input type="text" name="name" placeholder="Es. Conto principale" required />
+            </label>
+            <label>IBAN
+              <input type="text" name="iban" placeholder="IT60X0542811101000000123456" required pattern="[A-Z0-9 ]{15,34}" />
+            </label>
+            <label>Saldo (€)
+              <input type="number" name="balance" min="0" step="0.01" required />
+            </label>
+            <button type="submit" class="primary">Salva conto</button>
+          </form>
+
+          <div class="list-card">
+            <h3>Conti salvati</h3>
+            <ul id="account-list" class="item-list"></ul>
+            <p class="empty" id="account-empty">Nessun conto salvato.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="cards" class="tab">
+        <header class="section-header">
+          <div>
+            <h2>Carte</h2>
+            <p>Archivia le tue carte di credito e debito</p>
+          </div>
+        </header>
+        <div class="two-columns">
+          <form id="card-form" class="form-card">
+            <h3>Nuova carta</h3>
+            <label>Intestatario
+              <input type="text" name="holder" placeholder="Nome Cognome" required />
+            </label>
+            <label>Numero carta
+              <input type="text" name="number" placeholder="0000 0000 0000 0000" required pattern="[0-9 ]{16,23}" />
+            </label>
+            <label>Scadenza
+              <input type="month" name="expiry" required />
+            </label>
+            <label>Tipo
+              <select name="type" required>
+                <option value="Debito">Debito</option>
+                <option value="Credito">Credito</option>
+                <option value="Prepagata">Prepagata</option>
+              </select>
+            </label>
+            <button type="submit" class="primary">Salva carta</button>
+          </form>
+
+          <div class="list-card">
+            <h3>Carte salvate</h3>
+            <ul id="card-list" class="item-list"></ul>
+            <p class="empty" id="card-empty">Nessuna carta salvata.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer class="app-footer">
+    <span>Finanze Personali &copy; <span id="current-year"></span></span>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Supporto</a>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
